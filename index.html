@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="google-site-verification" content="H8c8BqD5XF5v79cAVZ8CVmL2w00-cmgzTlxnYuelObA" />      
 <meta charset="UTF-8">
 <style>
 /* Instantly hides hosting badges before and after the remover script deletes them:
@@ -985,13 +984,11 @@ Handling: ${fmtINR(hc)}
 Total: ${fmtINR(total)}
 
 I'd like to place this order.`;
-  if(navigator.share){
-    navigator.share({title:"MINIVAULT cart", text:msg}).catch(()=>{});
-  } else if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(msg).then(()=>toast("Cart copied — paste into WhatsApp or anywhere")).catch(()=>toast("Couldn't copy — use CHECKOUT ON WHATSAPP"));
-  } else {
-    toast("Use CHECKOUT ON WHATSAPP to send your cart");
-  }
+  /* Share cart opens a WhatsApp chat directly with the MINIVAULT business
+     number (919480491819 = +91 9480491819) — same destination as CHECKOUT
+     ON WHATSAPP. The cart contents are always delivered to that number. */
+  openExternal(waLink(msg));
+  toast("Cart opened in WhatsApp — please press send.");
 }
 
 /* =================== CART OPS =================== */
@@ -1092,14 +1089,6 @@ function renderBadge(){
 /* =================== VIEWS =================== */
 function viewHome(){
   const prods = publishedProducts();
-  const newArrivals = prods.filter(p=>p.flags?.includes("new")).slice(0,8);
-  const latest = prods.filter(p=>p.flags?.includes("latest")).slice(0,8);
-  const featured = prods.filter(p=>p.flags?.includes("featured")).slice(0,8);
-  // fallbacks: if no flags set, use most recent as latest/featured
-  const byRecency = [...prods].sort((a,b)=>b.createdAt-a.createdAt);
-  const latestList = latest.length?latest:byRecency.slice(0,8);
-  const featuredList = featured.length?featured:byRecency.slice(0,4);
-  const newArrList = newArrivals.length?newArrivals:byRecency.slice(0,4);
 
   const catCards = CATEGORIES.map((c,i)=>{
     const count = prods.filter(p=>p.category===c.slug).length;
@@ -1120,10 +1109,6 @@ function viewHome(){
   <div class="h-eyebrow">Shop by Collection</div>
   <h2 class="h-section" style="margin:4px 0 12px">Three signature series</h2>
   <div class="cat-grid">${catCards}</div>
-
-  ${sectionList("New Arrivals", newArrList)}
-  ${sectionList("Latest Additions", latestList)}
-  ${sectionList("Featured Cars", featuredList)}
 
   <div class="spacer"></div>
   <div style="background:var(--ink);color:var(--cream);border-radius:var(--radius);padding:18px;text-align:center">
